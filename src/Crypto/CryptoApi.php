@@ -290,9 +290,16 @@ final class CryptoApi
         if (trim($token) === '') {
             throw new InvalidArgumentException('payment_token is empty: create the hosted wallet first.');
         }
+        if ($this->checkoutHost === '') {
+            throw new InvalidArgumentException('checkout_domain is required for hosted payment pages: pass your own checkout domain (for example checkout.yourdomain.com) to the Client.');
+        }
         $query = ['payment_token' => $token, 'add_fees' => $addFees ? '1' : '0'];
         foreach (Validate::branding($branding) as $name => $value) {
             $query[$name] = $value;
+        }
+        // The hosted page loads its data through this domain (see CardApi::paymentUrl).
+        if (!isset($query['domain'])) {
+            $query['domain'] = $this->checkoutHost;
         }
 
         return 'https://' . $this->checkoutHost . '/crypto/hosted.php' . ApiRequester::queryString($query, ['payment_token']);

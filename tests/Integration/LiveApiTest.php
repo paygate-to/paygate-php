@@ -27,7 +27,13 @@ final class LiveApiTest extends TestCase
             self::markTestSkipped('Set PAYGATE_INTEGRATION=1 to call the live API.');
         }
         $domain = getenv('PAYGATE_API_DOMAIN');
-        $this->client = new Client($domain ? ['api_domain' => $domain] : []);
+        if (!$domain) {
+            self::markTestSkipped('Set PAYGATE_API_DOMAIN to your dedicated endpoint to call the live API.');
+        }
+        $this->client = new Client([
+            'api_domain' => $domain,
+            'checkout_domain' => getenv('PAYGATE_CHECKOUT_DOMAIN') ?: 'checkout.example8585859.com',
+        ]);
     }
 
     public function testCoinList(): void

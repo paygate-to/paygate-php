@@ -30,7 +30,7 @@ final class CardApiTest extends TestCase
     protected function setUp(): void
     {
         $this->http = new FakeHttpClient();
-        $this->card = (new Client(['http_client' => $this->http, 'checkout_domain' => 'checkout.paygate.to']))->card();
+        $this->card = (new Client(['api_domain' => 'api-test8585859-0123456789abcdef01234567.paygate.to', 'http_client' => $this->http, 'checkout_domain' => 'checkout.example8585859.com']))->card();
     }
 
     private function walletResponse(): array
@@ -81,7 +81,7 @@ final class CardApiTest extends TestCase
     public function testInjectedAddressIsEncoded(): void
     {
         $url = $this->card->paymentUrl('abc%2Fdef&domain=evil.example', '10', 'a@b.co', 'USD');
-        self::assertStringStartsWith('https://checkout.paygate.to/pay.php?address=abc%252Fdef%26domain%3Devil.example&amount=10', $url);
+        self::assertStringStartsWith('https://checkout.example8585859.com/pay.php?address=abc%252Fdef%26domain%3Devil.example&amount=10', $url);
     }
 
     public function testMassPayoutJsonIgnoresSerializePrecision(): void
@@ -155,7 +155,7 @@ final class CardApiTest extends TestCase
         $this->card->createMassPayoutWallet(self::CALLBACK, ['0xA' => 0.5, '0xB' => '0.49']);
         $req = $this->http->last();
         self::assertSame('POST', $req['method']);
-        self::assertSame('https://api.paygate.to/control/mass-payout.php', $req['url']);
+        self::assertSame('https://api-test8585859-0123456789abcdef01234567.paygate.to/control/mass-payout.php', $req['url']);
         self::assertSame('application/json', $req['headers']['Content-Type']);
         self::assertSame(['callback' => self::CALLBACK, 'fees' => ['0xA' => 0.5, '0xB' => 0.49]], json_decode((string) $req['body'], true));
     }
@@ -174,7 +174,7 @@ final class CardApiTest extends TestCase
     {
         $url = $this->card->paymentUrl(self::ADDRESS_IN, 49.9, 'buyer+1@example8585859.com', 'eur');
         self::assertSame(
-            'https://checkout.paygate.to/pay.php?address=' . self::ADDRESS_IN . '&amount=49.9&email=buyer%2B1%40example8585859.com&currency=EUR',
+            'https://checkout.example8585859.com/pay.php?address=' . self::ADDRESS_IN . '&amount=49.9&email=buyer%2B1%40example8585859.com&currency=EUR&domain=checkout.example8585859.com',
             $url
         );
     }
@@ -188,7 +188,7 @@ final class CardApiTest extends TestCase
     public function testPaymentUrlWithProvider(): void
     {
         $url = $this->card->paymentUrl(self::ADDRESS_IN, '100', 'a@b.co', 'USD', 'wert');
-        self::assertSame('https://checkout.paygate.to/process-payment.php?address=' . self::ADDRESS_IN . '&amount=100&provider=wert&email=a%40b.co&currency=USD', $url);
+        self::assertSame('https://checkout.example8585859.com/process-payment.php?address=' . self::ADDRESS_IN . '&amount=100&provider=wert&email=a%40b.co&currency=USD', $url);
     }
 
     public function testPaymentUrlBranding(): void
@@ -250,7 +250,7 @@ final class CardApiTest extends TestCase
         ]]);
         $providers = $this->card->providers();
         // The trailing slash avoids the API's redirect (the SDK never follows redirects).
-        self::assertSame('https://api.paygate.to/control/provider-status/', $this->http->last()['url']);
+        self::assertSame('https://api-test8585859-0123456789abcdef01234567.paygate.to/control/provider-status/', $this->http->last()['url']);
         self::assertCount(2, $providers);
         self::assertSame('stripe', $providers[0]->getId());
         self::assertTrue($providers[0]->isActive());

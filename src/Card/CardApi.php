@@ -153,6 +153,10 @@ final class CardApi
             'currency' => $currency,
         ];
 
+        if ($this->checkoutHost === '') {
+            throw new InvalidArgumentException('checkout_domain is required for hosted payment pages: pass your own checkout domain (for example checkout.yourdomain.com) to the Client.');
+        }
+
         if ($provider !== null && $provider !== '') {
             if ($branding !== []) {
                 throw new InvalidArgumentException('Branding options only apply to the hosted multi-provider page (no provider).');
@@ -164,6 +168,11 @@ final class CardApi
 
         foreach (Validate::branding($branding) as $name => $value) {
             $query[$name] = $value;
+        }
+        // The hosted page builds its links on this domain; without it a page served through your own
+        // server (not the white-label worker) would point at the old shared checkout address.
+        if (!isset($query['domain'])) {
+            $query['domain'] = $this->checkoutHost;
         }
 
         return 'https://' . $this->checkoutHost . '/pay.php' . ApiRequester::queryString($query, ['address']);

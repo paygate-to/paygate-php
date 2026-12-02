@@ -36,8 +36,13 @@ composer require paygate-to/paygate-php
 ```php
 require 'vendor/autoload.php';
 
-$paygate = new PayGate\Client();
+$paygate = new PayGate\Client([
+    'api_domain'      => 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to', // required: your dedicated endpoint or own API domain
+    'checkout_domain' => 'checkout.yourshop.com',                            // your own domain, for hosted payment pages
+]);
 ```
+
+`api_domain` is required. Get your free DDoS-protected dedicated endpoint from the [custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint), or use your own API domain. The shared `api.paygate.to` no longer accepts requests, and PayGate addresses such as `checkout.paygate.to` are not accepted as `checkout_domain`.
 
 ## Card payments
 
@@ -220,7 +225,7 @@ An id the resolver doesn't know is asked again after 10 minutes, so a forged key
 ```php
 // Use your own checkout domain and branding (hosted pages)
 $paygate = new PayGate\Client([
-    'api_domain' => 'api-yourshop-1a2b3c.paygate.to',   // your free dedicated endpoint
+    'api_domain' => 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to',   // your free dedicated endpoint
     'checkout_domain' => 'pay.yourshop.com',
 ]);
 $paygate->card()->paymentUrl($wallet, '25', $email, 'USD', null, [
@@ -267,8 +272,8 @@ Numbers are always returned as plain decimal strings (`0.00001`, never `1.0E-5`)
 
 ```php
 new PayGate\Client([
-    'api_domain'      => 'api.paygate.to',       // or your dedicated endpoint
-    'checkout_domain' => 'checkout.paygate.to',  // or your white-label domain
+    'api_domain'      => 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to', // required: dedicated endpoint or own API domain
+    'checkout_domain' => 'checkout.yourshop.com', // your own domain; required for hosted payment URLs
     'timeout'         => 30,                     // seconds
     'connect_timeout' => 10,
     'retries'         => 1,                      // extra attempts for GET on network errors; POST and createSwap() are never retried
@@ -323,7 +328,7 @@ Callbacks need a public URL, so the examples must be served from a public addres
 ```bash
 composer install
 composer test                                         # unit tests, no network
-PAYGATE_INTEGRATION=1 composer test:integration       # read-only calls to the live API
+PAYGATE_INTEGRATION=1 PAYGATE_API_DOMAIN=api-yourshop-….paygate.to composer test:integration   # live API, through your endpoint
 ```
 
 In your own tests, pass a fake `http_client` to `Client`. `tests/FakeHttpClient.php` shows how. To test your callback handler, create a `CallbackVerifier` with your own test key pair (`new CallbackVerifier(['v1' => $testPublicPem])`) and sign the URL with `openssl_sign()`.

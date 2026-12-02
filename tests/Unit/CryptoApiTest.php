@@ -26,7 +26,7 @@ final class CryptoApiTest extends TestCase
     protected function setUp(): void
     {
         $this->http = new FakeHttpClient();
-        $this->crypto = (new Client(['http_client' => $this->http]))->crypto();
+        $this->crypto = (new Client(['api_domain' => 'api-test8585859-0123456789abcdef01234567.paygate.to', 'checkout_domain' => 'checkout.example8585859.com', 'http_client' => $this->http]))->crypto();
     }
 
     public function testCoinIdentifiers(): void
@@ -155,7 +155,7 @@ final class CryptoApiTest extends TestCase
         $this->crypto->createMassPayoutWallet('btc', self::CALLBACK, ['bc1qa' => 0.33, 'bc1qb' => 0.33, 'bc1qc' => 0.33], ['pending' => true]);
         $req = $this->http->last();
         self::assertSame('POST', $req['method']);
-        self::assertSame('https://api.paygate.to/crypto/btc/mass-payout.php?pending=1', $req['url']);
+        self::assertSame('https://api-test8585859-0123456789abcdef01234567.paygate.to/crypto/btc/mass-payout.php?pending=1', $req['url']);
         self::assertSame(['bc1qa' => 0.33, 'bc1qb' => 0.33, 'bc1qc' => 0.33], json_decode((string) $req['body'], true)['fees']);
     }
 
@@ -180,7 +180,7 @@ final class CryptoApiTest extends TestCase
         $this->http->queue(['payment_token' => 'tok%2B%3D', 'callback_url' => self::CALLBACK, 'ipn_token' => 'aXBu']);
         $hosted = $this->crypto->createHostedWallet(['BTC' => 'bc1qmine', 'evm' => '0xMine', 'solana' => ''], '25.50', 'eur', self::CALLBACK);
         $req = $this->http->last();
-        self::assertSame('https://api.paygate.to/crypto/multi-hosted-wallet.php', $req['url']);
+        self::assertSame('https://api-test8585859-0123456789abcdef01234567.paygate.to/crypto/multi-hosted-wallet.php', $req['url']);
         self::assertSame(
             ['btc' => 'bc1qmine', 'evm' => '0xMine', 'fiat_amount' => 25.5, 'fiat_currency' => 'EUR', 'callback' => self::CALLBACK],
             json_decode((string) $req['body'], true)
@@ -188,7 +188,7 @@ final class CryptoApiTest extends TestCase
         self::assertSame('tok%2B%3D', $hosted->getPaymentToken());
 
         $url = $this->crypto->hostedPaymentUrl($hosted, true, ['theme' => 'dark', 'domain' => 'pay.myshop.com']);
-        self::assertSame('https://checkout.paygate.to/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=1&theme=dark&domain=pay.myshop.com', $url);
+        self::assertSame('https://checkout.example8585859.com/crypto/hosted.php?payment_token=tok%2B%3D&add_fees=1&theme=dark&domain=pay.myshop.com', $url);
     }
 
     public function testXrpWalletKeepsTheDestinationTag(): void
@@ -257,5 +257,11 @@ final class CryptoApiTest extends TestCase
         parse_str($this->http->lastQuery(), $q);
         self::assertSame('trc20/usdt', $q['ticker_to']);
         self::assertSame('0.05', $q['affiliate_fee']);
+    }
+
+    public function testHostedPaymentUrlAddsTheCheckoutDomainByDefault(): void
+    {
+        $url = $this->crypto->hostedPaymentUrl('tok%2B%3D');
+        self::assertStringEndsWith('&add_fees=0&domain=checkout.example8585859.com', $url);
     }
 }

@@ -9,8 +9,8 @@
  *   PAYGATE_EVM_WALLET       your EVM wallet: ETH, USDT and USDC on ERC20, BEP20, Polygon... (crypto examples)
  *   PAYGATE_CALLBACK_SECRET  64 random hex characters: php -r "echo bin2hex(random_bytes(32));"
  *   PAYGATE_SITE_URL         public URL of this folder, e.g. https://shop.example/paygate
- *   PAYGATE_API_DOMAIN       optional: your dedicated API endpoint (api-yourshop-xxxx.paygate.to)
- *   PAYGATE_CHECKOUT_DOMAIN  optional: your white-label checkout domain
+ *   PAYGATE_API_DOMAIN       required: your dedicated API endpoint (api-yourshop-xxxx.paygate.to) or your own API domain
+ *   PAYGATE_CHECKOUT_DOMAIN  your own checkout domain, required for the hosted payment pages
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ function required_setting(string $name): string
 function paygate(): Client
 {
     return new Client(array_filter([
-        'api_domain' => setting('PAYGATE_API_DOMAIN'),
+        'api_domain' => required_setting('PAYGATE_API_DOMAIN'),
         'checkout_domain' => setting('PAYGATE_CHECKOUT_DOMAIN'),
     ]));
 }
